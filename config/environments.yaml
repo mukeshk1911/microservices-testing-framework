@@ -1,0 +1,29 @@
+environments:
+  dev:
+    name: "Development"
+    base_url: "http://localhost:5000"
+    timeout: 30
+    retry_attempts: 3
+    headers:
+      Content-Type: "application/json"
+      Authorization: "Bearer dev-token-123"
+    
+  staging:
+    name: "Staging"
+    base_url: "http://localhost:5000"
+    timeout: 45
+    retry_attempts: 5
+    headers:
+      Content-Type: "application/json"
+      Authorization: "Bearer staging-token-456"
+    
+  prod:
+    name: "Production"
+    base_url: "http://localhost:5000"
+    timeout: 60
+    retry_attempts: 3
+    headers:
+      Content-Type: "application/json"
+      Authorization: "Bearer prod-token-789"
+
+default_environment: "dev"

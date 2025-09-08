@@ -1,0 +1,130 @@
+service:
+  name: "Generate Aggregated Deals"
+  description: "Service to generate aggregated deals data"
+  endpoint: "/api/v1/deals/generate-aggregated"
+  method: "POST"
+  
+parameters:
+  ManagerCode:
+    type: "int"
+    required: true
+    description: "UV's manager code"
+    constraints:
+      min: 1000
+      max: 9999
+    example: 4000
+    
+  BoxDate:
+    type: "datetime"
+    required: true
+    description: "The date for which to process the csv file"
+    constraints:
+      format: "%Y-%m-%d"
+    example: "2017-08-10"
+    
+  UserName:
+    type: "string"
+    required: true
+    description: "Username used for the email"
+    constraints:
+      min_length: 3
+      max_length: 50
+      pattern: "^[a-zA-Z0-9_]+$"
+    example: "ATester"
+    
+  UserEmail:
+    type: "string"
+    required: true
+    description: "Email address used for the email"
+    constraints:
+      pattern: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+    example: "ATester@test.co.uk"
+
+test_scenarios:
+  - name: "Valid Request - Standard Manager"
+    description: "Test with valid parameters for a standard manager"
+    parameters:
+      ManagerCode: 4000
+      BoxDate: "2017-08-10"
+      UserName: "ATester"
+      UserEmail: "ATester@test.co.uk"
+    expected_status: 200
+    expected_response:
+      success: true
+    
+  - name: "Valid Request - Different Manager"
+    description: "Test with valid parameters for a different manager"
+    parameters:
+      ManagerCode: 5500
+      BoxDate: "2023-12-15"
+      UserName: "TestUser2"
+      UserEmail: "testuser2@company.com"
+    expected_status: 200
+    expected_response:
+      success: true
+    
+  - name: "Invalid Manager Code - Too Low"
+    description: "Test with manager code below minimum constraint"
+    parameters:
+      ManagerCode: 500
+      BoxDate: "2023-01-01"
+      UserName: "TestUser"
+      UserEmail: "test@example.com"
+    expected_status: 400
+    expected_response:
+      error: "Invalid manager code"
+    
+  - name: "Invalid Manager Code - Too High"
+    description: "Test with manager code above maximum constraint"
+    parameters:
+      ManagerCode: 15000
+      BoxDate: "2023-01-01"
+      UserName: "TestUser"
+      UserEmail: "test@example.com"
+    expected_status: 400
+    expected_response:
+      error: "Invalid manager code"
+    
+  - name: "Invalid Email Format"
+    description: "Test with invalid email format"
+    parameters:
+      ManagerCode: 4000
+      BoxDate: "2023-01-01"
+      UserName: "TestUser"
+      UserEmail: "invalid-email"
+    expected_status: 400
+    expected_response:
+      error: "Invalid email format"
+    
+  - name: "Missing Required Parameter"
+    description: "Test with missing required UserName parameter"
+    parameters:
+      ManagerCode: 4000
+      BoxDate: "2023-01-01"
+      UserEmail: "test@example.com"
+    expected_status: 400
+    expected_response:
+      error: "Missing required parameter: UserName"
+    
+  - name: "Invalid Date Format"
+    description: "Test with invalid date format"
+    parameters:
+      ManagerCode: 4000
+      BoxDate: "invalid-date"
+      UserName: "TestUser"
+      UserEmail: "test@example.com"
+    expected_status: 400
+    expected_response:
+      error: "Invalid date format"
+    
+  - name: "Future Date"
+    description: "Test with future date to verify business logic"
+    parameters:
+      ManagerCode: 4000
+      BoxDate: "2030-01-01"
+      UserName: "FutureUser"
+      UserEmail: "future@test.com"
+    expected_status: 200
+    expected_response:
+      success: true
+      warning: "Future date provided"
